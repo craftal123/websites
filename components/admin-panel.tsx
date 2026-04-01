@@ -49,7 +49,12 @@ export function AdminPanel() {
         throw new Error(result.error ?? "Unable to load records.");
       }
 
-      setProfiles(result.items);
+      setProfiles(
+        result.items.map((item: TeamProfile) => ({
+          ...item,
+          isNew: false
+        }))
+      );
       setMessage(
         "\u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05E0\u05D8\u05E2\u05E0\u05D5. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E8\u05D5\u05DA, \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05D0\u05D5 \u05DC\u05DE\u05D7\u05D5\u05E7 \u05E4\u05E8\u05D5\u05E4\u05D9\u05DC\u05D9\u05DD."
       );
@@ -106,8 +111,9 @@ export function AdminPanel() {
     setIsBusy(true);
 
     try {
-      const method = profile.isNew ? "POST" : "PUT";
-      const endpoint = profile.isNew ? "/api/admin/team" : `/api/admin/team/${profile.id}`;
+      const isNewProfile = Boolean(profile.isNew) || !profile.id;
+      const method = isNewProfile ? "POST" : "PUT";
+      const endpoint = isNewProfile ? "/api/admin/team" : `/api/admin/team/${profile.id}`;
       const response = await fetch(endpoint, {
         method,
         headers: authHeaders,
@@ -258,7 +264,7 @@ export function AdminPanel() {
                 <button
                   type="button"
                   className="ghost-button"
-                  disabled={isBusy}
+                  disabled={isBusy || Boolean(profile.isNew)}
                   onClick={() => void deleteProfile(profile.id)}
                 >
                   {"\u05DE\u05D7\u05D9\u05E7\u05D4"}

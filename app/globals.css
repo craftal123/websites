@@ -172,7 +172,14 @@ input {
 }
 
 .ghost-button {
+  color: var(--text);
   background: rgba(255, 250, 241, 0.86);
+}
+
+.primary-button:disabled,
+.ghost-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .primary-button:hover,
@@ -529,4 +536,3 @@ code {
     font-size: 2rem;
   }
 }
-
